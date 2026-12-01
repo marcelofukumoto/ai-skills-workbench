@@ -3,7 +3,7 @@
   "description": "Starts a workspace and fix conversation when an issue is assigned to you.",
   "action": "script",
   "timeoutSec": 1800,
-  "enabled": false,
+  "enabled": true,
   "tz": "UTC",
   "triggers": [
     {

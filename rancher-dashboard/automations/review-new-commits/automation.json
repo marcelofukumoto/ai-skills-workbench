@@ -3,7 +3,7 @@
   "description": "Reviews new commits pushed to a pull request you already reviewed.",
   "action": "script",
   "timeoutSec": 1800,
-  "enabled": false,
+  "enabled": true,
   "tz": "UTC",
   "triggers": [
     {

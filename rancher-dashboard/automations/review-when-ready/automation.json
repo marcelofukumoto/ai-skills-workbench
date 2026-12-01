@@ -3,7 +3,7 @@
   "description": "Reviews ready pull requests from your team when your review is requested.",
   "action": "script",
   "timeoutSec": 1800,
-  "enabled": false,
+  "enabled": true,
   "tz": "UTC",
   "triggers": [
     {

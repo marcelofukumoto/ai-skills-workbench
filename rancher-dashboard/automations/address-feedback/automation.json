@@ -3,7 +3,7 @@
   "description": "Addresses requested changes on your pull requests in their workspace.",
   "action": "script",
   "timeoutSec": 1800,
-  "enabled": false,
+  "enabled": true,
   "tz": "UTC",
   "triggers": [
     {
