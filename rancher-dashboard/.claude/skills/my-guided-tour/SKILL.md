@@ -1,6 +1,6 @@
 ---
 name: my-guided-tour
-description: Make a guided tour of a feature, played by the Workbench's own player over the real page (a spotlight on one thing at a time and a card that says what it is). Write the tour as JSON, prove it in your browser in every order with tour-check.mjs, and save it to this Rancher's Guided tours. Use when asked for a tour, a walkthrough or a demo of a feature in the Workbench or in Rancher, and for a tour of what the Live build changed compared with the installed version.
+description: Make a guided tour of what changed, played by the Workbench's own player over the real page (a spotlight on one thing at a time and a card that says what it is). Write the tour as JSON, prove it in your browser in every order with tour-check.mjs, and save it to this Rancher's tours, where What's new in the Workbench menu plays it. Use when asked for a tour of what the Live build changed compared with the installed version (the Live section's Make a tour of what's new), and for a tour, walkthrough or demo of a feature.
 ---
 
 A guided tour shows a feature on the real page, with real data, one step at a time: the page is taken where the step
@@ -138,9 +138,11 @@ spotlight taller than about 330px leaves no room: scroll the part that matters t
    when reached another way, and an end that does not put the page back. Read `report.md`, and **look at every
    picture** with the Read tool: the check knows where things are, not whether the card says the right thing about
    them. Fix and check again until it passes, with no warning you cannot explain.
-5. **Save it:** the same command with `--save`. It saves only a tour that passes, to this Rancher's Guided tours.
+5. **Save it:** the same command with `--save`. It saves only a tour that passes, to this Rancher's tours. What's new
+   lists the tour of the Live build (for admins) and the tour of the installed version; a tour of anything else is
+   kept but not listed there.
 6. **Report:** the tour's title and id, its steps one line each, what you left out and why, and where it plays
-   (Workbench menu, Guided tours; a Live tour in a Live tab).
+   (Workbench menu, What's new; a Live tour in a Live tab).
 
 ## A tour of what Live changed
 
