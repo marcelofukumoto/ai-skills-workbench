@@ -7,7 +7,8 @@ A guided tour shows a feature on the real page, with real data, one step at a ti
 is, the thing the step is about is spotlighted, and a card says what it is. The person presses Next, Back or End tour.
 It is how somebody who has never seen the feature learns it, and how a team is shown what changed.
 
-The Workbench plays tours itself (Workbench menu, **Guided tours**). A tour is **data, not code**: a JSON document
+The Workbench plays tours itself (Workbench menu, **What's new**, which lists the tour of the installed version and,
+for an admin, the tour of the Live build). A tour is **data, not code**: a JSON document
 that says, step by step, where to go, what to open, what to point at and what the card says. The player runs only the
 actions listed below, and **while a tour plays the page sends no write**: a step that presses a button that saves is
 stopped, and its card says so. Tours belong to the Rancher: once saved, everyone on it sees the tour.
@@ -154,3 +155,7 @@ working tree, so they are in it).
 - `"channel": "live"`, `"id": "live-<first 8 of the Live commit>"`, `"title": "What's new in Live"`,
   `"about": { "from": "<installed version> (<first 8 of its commit>)", "to": "Live <first 8 of the Live commit>" }`.
 - Check it with `--live`, and save it with `--live --save`.
+- When that build is released, its tour moves to stable with the code: "What's new in <version>", for everyone on the
+  Rancher, in normal tabs (What's new in the Workbench menu). So end *What we did* with the line
+  `Live, <first 8 of the Live commit>` (it becomes `Since <version>`), and write cards that stay true once the build is
+  released: "the Live build" belongs only on a card about the Live section itself.
