@@ -11,8 +11,10 @@ The Workbench plays tours itself, from its menu: **What's new**, in every tab, i
 version changed; **Current Live changes**, in a Live tab only, is the tour of what the Live build has that the installed
 version does not. A tour is **data, not code**: a JSON document
 that says, step by step, where to go, what to open, what to point at and what the card says. The player runs only the
-actions listed below, and **while a tour plays the page sends no write**: a step that presses a button that saves is
-stopped, and its card says so. Tours belong to the Rancher: once saved, everyone on it sees the tour.
+actions listed below, and **while a tour plays the page sends no write beyond what opening that page would**: a step
+that presses a button that saves is stopped, and its card says so. A workspace page's own visit writes (prepare,
+presence, status/refresh, and the seen mark) go as they do for any visit; tour-check.mjs notes them as warnings and
+sends none. Tours belong to the Rancher: once saved, everyone on it sees the tour.
 
 ## The rules
 

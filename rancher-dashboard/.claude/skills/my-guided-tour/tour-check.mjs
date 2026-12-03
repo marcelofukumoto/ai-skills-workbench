@@ -170,10 +170,36 @@ await page.addInitScript(() => {
   try { hide(); } catch { /* no document yet */ }
 });
 const leftThePage = [];
+const visitWrites = new Set();
 const pageErrors = [];
 
+// A workspace page's own visit writes (POST prepare, presence and status/refresh on /workspaces/<name>/, prepare only
+// unforced), which a player that has tour-writes.mjs's rule for them lets through, as the page sends them for any visit,
+// are refused and noted rather than failed
+const VISIT_WRITE = /\/(?:devapis\/workspaces\/proxy|proxy\/workspaces)\/[a-z0-9][a-z0-9-]*\/(prepare|presence|status\/refresh)(?:\?([^#]*))?$/;
+const visitWrite = (m, u) => {
+  const match = m === 'POST' ? VISIT_WRITE.exec(u) : null;
+
+  return !!match && !(match[1] === 'prepare' && new URLSearchParams(match[2] || '').get('force') === '1');
+};
+// And the page's seen mark, the fourth visit write: a preferences PATCH that only sets `seen.<workspace>`. The page
+// batches it for five seconds, so a tour that ends sooner sends it after the player's guard is gone
+const seenMark = (m, u, body) => {
+  if (m !== 'PATCH' || !/\/(?:devapis\/prefs\/proxy|proxy\/prefs)\/[^/?#]+(?:\?[^#]*)?$/.test(u)) {
+    return false;
+  }
+  try {
+    const { ops } = JSON.parse(body || '{}');
+
+    return Array.isArray(ops) && ops.length > 0 && ops.every((o) => o?.op === 'set' && /^seen\.[a-z0-9][a-z0-9-]*$/.test(String(o.path || '')));
+  } catch {
+    return false;
+  }
+};
+
 // Nothing written, by this page at least: Rancher's who-am-I goes, its own preference saves are answered with their
-// own body, every other write is refused and listed (the player should have stopped it before it got here)
+// own body, a workspace page's visit writes are refused and noted (the player let them out on purpose), every other
+// write is refused and listed (the player should have stopped it before it got here)
 await page.route('**/*', (route) => {
   const r = route.request();
   const m = r.method();
@@ -183,6 +209,11 @@ await page.route('**/*', (route) => {
   }
   if (m === 'PUT' && /\/v1\/userpreferences\//.test(r.url())) {
     return route.fulfill({ status: 200, contentType: 'application/json', body: r.postData() || '{}' });
+  }
+  if (visitWrite(m, r.url()) || seenMark(m, r.url(), r.postData())) {
+    visitWrites.add(`${ m } ${ r.url().replace(/^https?:\/\/[^/]+/, '') }`);
+
+    return route.abort();
   }
   leftThePage.push(`${ m } ${ r.url().replace(/^https?:\/\/[^/]+/, '') }`);
 
@@ -327,6 +358,7 @@ try {
   fail('run', e.message);
 } finally {
   leftThePage.forEach((w) => fail('writes', `left the page: ${ w }`));
+  visitWrites.forEach((w) => warn('writes', `a workspace page's own visit write (prepare, presence or status/refresh, which the player lets through, or the seen mark it batches, which can go after the tour ends), as a person's visit sends it; not sent by this check: ${ w }`));
   pageErrors.forEach((e) => fail('page', `error: ${ e }`));
   await page.close().catch(() => {});
   await browser.close().catch(() => {});
