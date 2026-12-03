@@ -7,8 +7,9 @@ A guided tour shows a feature on the real page, with real data, one step at a ti
 is, the thing the step is about is spotlighted, and a card says what it is. The person presses Next, Back or End tour.
 It is how somebody who has never seen the feature learns it, and how a team is shown what changed.
 
-The Workbench plays tours itself (Workbench menu, **What's new**, which lists the tour of the installed version and,
-for an admin, the tour of the Live build). A tour is **data, not code**: a JSON document
+The Workbench plays tours itself, from its menu: **What's new**, in every tab, is the tour of what the installed
+version changed; **Current Live changes**, in a Live tab only, is the tour of what the Live build has that the installed
+version does not. A tour is **data, not code**: a JSON document
 that says, step by step, where to go, what to open, what to point at and what the card says. The player runs only the
 actions listed below, and **while a tour plays the page sends no write**: a step that presses a button that saves is
 stopped, and its card says so. Tours belong to the Rancher: once saved, everyone on it sees the tour.
@@ -138,11 +139,11 @@ spotlight taller than about 330px leaves no room: scroll the part that matters t
    when reached another way, and an end that does not put the page back. Read `report.md`, and **look at every
    picture** with the Read tool: the check knows where things are, not whether the card says the right thing about
    them. Fix and check again until it passes, with no warning you cannot explain.
-5. **Save it:** the same command with `--save`. It saves only a tour that passes, to this Rancher's tours. What's new
-   lists the tour of the Live build (for admins) and the tour of the installed version; a tour of anything else is
-   kept but not listed there.
+5. **Save it:** the same command with `--save`. It saves only a tour that passes, to this Rancher's tours. The menu
+   plays the Live build's tour (Current Live changes) and the installed version's (What's new); a tour of anything
+   else is kept but not listed.
 6. **Report:** the tour's title and id, its steps one line each, what you left out and why, and where it plays
-   (Workbench menu, What's new; a Live tour in a Live tab).
+   (Workbench menu: a Live tour under Current Live changes, in a Live tab).
 
 ## A tour of what Live changed
 
@@ -158,6 +159,8 @@ working tree, so they are in it).
   `"about": { "from": "<installed version> (<first 8 of its commit>)", "to": "Live <first 8 of the Live commit>" }`.
 - Check it with `--live`, and save it with `--live --save`.
 - When that build is released, its tour moves to stable with the code: "What's new in <version>", for everyone on the
-  Rancher, in normal tabs (What's new in the Workbench menu). So end *What we did* with the line
-  `Live, <first 8 of the Live commit>` (it becomes `Since <version>`), and write cards that stay true once the build is
-  released: "the Live build" belongs only on a card about the Live section itself.
+  Rancher, in every tab (What's new in the Workbench menu), checked in a normal tab before it moves. So:
+  - end *What we did* with the line `Live, <first 8 of the Live commit>` (it becomes `Since <version>`);
+  - write cards that stay true once the build is released;
+  - never spotlight or open what only a Live tab has (the Live dev section, Current Live changes, the Live badge): a
+    normal tab has none of it, so the tour could not become What's new. Say it in words on a card instead.
