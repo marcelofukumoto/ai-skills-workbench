@@ -65,6 +65,7 @@ The detailed playbooks for the most common tasks live in `.claude/skills/` and a
 - `my-a11y-axe-screenshot` - a matched before/after pair of real axe DevTools panel captures, for a fix that is silent to a screen reader.
 - `my-rancher-share` - a public link in front of a real Rancher (the one `$SHARE_CLUSTER` names, or a sidebar one you pick) that serves your dashboard build and/or extension builds over it, as a `rancher-share` Apps Plus installation; for "test it here" links in a review.
 - `my-storybook-share` - this workspace's Storybook build on a public link, through the same `rancher-share` app. Both share skills' links are removed with the workspace.
+- `my-guided-tour` - a guided tour of a feature, written as JSON and played by the Workbench's own player over the real page (spotlight and card, nothing saved while it plays); `tour-check.mjs` plays it in every order before it is saved to the Rancher's Guided tours. Also the tour of what the Live build changed.
 - `my-skill-upsert` - turn the tweaks the user asks for into lasting edits to these skills, rules or CLAUDE.md, and publish them to the skills repository this cluster uses and every workspace (`skill-upsert.mjs` does the publishing).
 - `my-code-comment-refinement` - runs before every commit: lists each comment the change adds and deletes any that does not document a public interface.
 - `my-commit-create` - concise commit on a new `issue-$(issueNumber)` branch, no AI co-author. Runs `my-code-comment-refinement` first.
