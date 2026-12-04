@@ -34,7 +34,9 @@ Go through the changed lines against each section of `style.md`, then these, whi
 2. **Versions**: a new feature only in its milestone's folder (`v1.14.0` is `content/docs/1.14.0/`); a fix to existing
    behavior in every folder `config.toml`'s `versions` serves whose release has the behavior, the same text in each
    (diff the copies against each other). Nothing in `content/docs/archives/` unless the issue is about an archived
-   version.
+   version. When the issue has no milestone, or its milestone has no folder yet, the docs have nowhere to go: in mode A
+   stop and report; in mode B, a docs PR that creates a version folder or edits `config.toml` for it is a finding
+   (that is release work).
 3. **Same version, same story**: grep the version folder for the behavior the change describes. Another page that now
    says the opposite (an upgrade guide, a feature-parity table, important notes) is a finding.
 4. **Every occurrence**: grep the version folders the PR changes for the old label, setting name or path. A leftover
@@ -50,8 +52,9 @@ Go through the changed lines against each section of `style.md`, then these, whi
    check. File only what is on lines the PR changes; a broken link that was already there is not the PR's. For images:
    each new one exists, none that an older version's pages use was replaced, and nothing in it shows test fixtures,
    personal data or an IP address. Open each one and look.
-6. **Spelling**: the `codespell` check's result on the PR, or codespell run as the `my-longhorn-docs` skill's step 6
-   says.
+6. **Spelling and external links**: the PR's own `codespell` check is the gate; never download and run codespell in
+   the workspace. Open each external link the PR adds (`gh issue view` or `gh pr view` for GitHub, the workspace
+   browser for the rest): `links.mjs` skips them.
 7. **Rendering**: open the changed pages on the Deploy Preview the `netlify` bot links on the PR
    (`https://deploy-preview-<n>--longhornio.netlify.app/docs/<x.y.z>/<path>/`), with the workspace browser. After a
    push, wait for the bot's "Latest commit" to show the new SHA. Look at numbered lists (an unindented line restarts

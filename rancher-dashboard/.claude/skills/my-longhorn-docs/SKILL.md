@@ -61,6 +61,8 @@ they would approve without suggestions. The person you work for reads it and mar
   is about an archived version.
 - **A new feature or setting** goes in the folder of the issue's milestone only: milestone `v1.14.0`, folder
   `content/docs/1.14.0/` (PRs 1486, 1488).
+- **No milestone, or no folder for it yet** (a `v1.15.0` issue while the folders stop at `1.14.0`): stop and report
+  that the docs have nowhere to go yet. Never create a version folder or edit `config.toml`: that is release work.
 - **A fix, clarification or rename of existing behavior** goes in every served version folder whose release has that
   behavior, the same change in each (PRs 1463, 1472, 1485 changed every folder from 1.11.0 to 1.14.0). Check in the
   code or the release notes when the behavior arrived, and name the folders you left alone, and why, in the PR body.
@@ -172,15 +174,13 @@ they would approve without suggestions. The person you work for reads it and mar
   It resolves each relative link the way Hugo serves the page, checks every anchor against the target's headings as
   longhorn.io renders them, and checks every `/img/` path under `static/`. Fix what it reports on lines you changed.
   A broken link on a line you did not touch was there before: leave it, and mention it in your report only.
-- Spelling: CI runs codespell (`codespell` check) with `--check-filenames` and the repository's `.codespellignore`.
-  Run the same from a scratch folder, in one command:
-
-  ```bash
-  S=$(mktemp -d) && W=$(curl -fsSL https://pypi.org/pypi/codespell/json | python3 -c 'import json,sys; print(next(u["url"] for u in json.load(sys.stdin)["urls"] if u["packagetype"]=="bdist_wheel"))') && curl -fsSL -o "$S/cs.whl" "$W" && python3 -m zipfile -e "$S/cs.whl" "$S/cs" && PYTHONPATH="$S/cs" python3 -m codespell_lib --ignore-words .codespellignore --check-filenames <changed files>
-  ```
-
-  If it cannot run here (no network to PyPI, no python3), the PR's `codespell` check is the gate: read it after the
-  push.
+- External links: `links.mjs` skips `http(s)` links, so open each one your diff adds (the code PRs, the issue, the LEP,
+  any other page): list them with `git diff origin/master...HEAD -U0 -- content | grep '^+' | grep -oE 'https?://[^ )>"]+'`,
+  read a GitHub issue or pull request with `gh issue view <url>` or `gh pr view <url>`, and open any other page in the
+  workspace browser. A link that does not open is fixed before the push.
+- Spelling: the PR's own `codespell` check is the gate (CI runs it with `--check-filenames` and the repository's
+  `.codespellignore`). Do not download and run codespell, or any other tool, in the workspace: it holds the person's
+  GitHub token. Read the check after the push and fix what it reports.
 - `git diff --check` for stray whitespace, and read the diff once more as a reviewer would.
 
 ## 7. Commit, push and open the draft PR
