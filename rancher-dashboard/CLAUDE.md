@@ -87,6 +87,8 @@ The detailed playbooks for the most common tasks live in `.claude/skills/` and a
 - `my-pr-comment-condense` - the last rewrite of every review that files comments: cuts each pending comment to 1-2 lines, evidence and media kept.
 - `my-pr-comment-preexisting` - the last pass of every review: deletes each pending comment whose problem is already on master, and records what it removed.
 - `my-pr-address-feedback` - fix or reply to every inline comment on an existing PR, then push one follow-up commit.
+- `my-harvester-docs` - write a Harvester issue's docs in harvester/docs to the SUSE docs team's style (`style.md` beside it), with screenshots from a real Harvester, and open them as a draft PR linked with `Issue <url>`. My Work's Start doc runs it.
+- `my-harvester-docs-review` - the same style as a check: the self-review before a docs PR is pushed, a pending review of someone else's docs PR, or the reviewers' suggestions applied with replies drafted.
 
 # Fix Issue
 Follow the `my-issue-fix` skill. It is the full playbook and it supersedes any shorter description of the fix workflow: which phases run in which order, what counts as reproducing, how to plan a change that matches this codebase, what verification actually requires, and the self-review pass that happens before the commit exists.
