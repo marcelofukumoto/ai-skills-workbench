@@ -151,7 +151,7 @@ line.** Before pushing, review your own diff with the `my-harvester-docs-review`
   need), from the checkout, in one command:
 
   ```bash
-  S=$(mktemp -d) && npm --prefix "$S" install --no-save --silent remark-cli remark-validate-links remark-lint-no-dead-urls
+  S=$(mktemp -d) && npm --prefix "$S" install --no-save --silent --ignore-scripts remark-cli@12.0.1 remark-validate-links@13.1.0 remark-lint-no-dead-urls@2.0.1
   "$S/node_modules/.bin/remark" --no-config --no-stdout --quiet --use "$S/node_modules/remark-validate-links/index.js" --use "$S/node_modules/remark-lint-no-dead-urls/index.js" <changed files>
   ```
 
