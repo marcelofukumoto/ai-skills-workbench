@@ -63,14 +63,15 @@ line.** Before pushing, review your own diff with the `my-harvester-docs-review`
 
 - The person's fork of harvester/docs, as the `fork` remote. Start doc made sure it exists, but not under which name:
   GitHub calls it `docs-1` when the person already has an unrelated `docs`. So find it among harvester/docs' forks,
-  make it only when there is none and take the name GitHub answers, and check its parent before using it. Run the
-  block as one command: the shell keeps no variables from one command to the next.
+  make it only when there is none and take the name GitHub answers, and check before using it that harvester/docs is
+  its parent or, for a fork of a fork, its source. Run the block as one command: the shell keeps no variables from
+  one command to the next.
 
   ```bash
   LOGIN=$(gh api user --jq .login)
   FORK=$(gh api --paginate "repos/harvester/docs/forks?per_page=100" --jq ".[] | select(.owner.login == \"$LOGIN\") | .full_name" | head -1)
   [ -n "$FORK" ] || FORK=$(gh api -X POST repos/harvester/docs/forks -F default_branch_only=true --jq .full_name)
-  [ "$(gh api "repos/$FORK" --jq .parent.full_name)" = harvester/docs ] || { echo "$FORK is not a fork of harvester/docs"; exit 1; }
+  [ "$(gh api "repos/$FORK" --jq '[.parent.full_name, .source.full_name] | any((. // "") | ascii_downcase == "harvester/docs")')" = true ] || { echo "$FORK is not a fork of harvester/docs"; exit 1; }
   git remote add fork "https://github.com/$FORK.git" 2>/dev/null || git remote set-url fork "https://github.com/$FORK.git"
   echo "fork: $FORK"
   ```
