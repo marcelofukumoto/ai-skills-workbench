@@ -16,11 +16,12 @@ line.** Before pushing, review your own diff with the `my-harvester-docs-review`
 ## 0. Where you are
 
 - This workspace is a checkout of harvester/docs at `/workspace/dashboard`. The directory is called `dashboard`
-  whatever the repository is, and the tree's own CLAUDE.md is written for rancher/dashboard. Where it and this skill
-  disagree about harvester/docs, this skill is right: `my-commit-create`, `my-pr-create` and `my-pr-fill-template`
-  are rancher/dashboard's and do not apply here.
+  whatever the repository is. The workspace's `/workspace/CLAUDE.md` (harvester/docs has none of its own) is written
+  for rancher/dashboard: where it and this skill disagree about harvester/docs, this skill is right.
+  `my-commit-create`, `my-pr-create` and `my-pr-fill-template` are rancher/dashboard's and do not apply here.
 - Read `git remote -v` and `git log -1` before you trust the tree. `origin` is harvester/docs itself. Your branch goes
-  to the person's fork (step 3), never to `origin`.
+  to the person's fork (step 3), never to `origin`. If `origin` is not harvester/docs, stop and say so: this skill
+  writes in no other repository.
 - The issue is the one your first message names (a harvester/harvester issue). This workspace's name carries no issue
   token of its own.
 - The workspace pod runs nothing heavy. Never run `yarn start` or `yarn build` here: the Docusaurus build needs about
@@ -32,9 +33,11 @@ line.** Before pushing, review your own diff with the `my-harvester-docs-review`
 - Read the harvester/harvester issue and **every** comment, untruncated
   (`gh issue view <n> -R harvester/harvester --comments`), plus the linked HEP if there is one. Note the labels:
   `require/doc` means this PR fills the docs box of the issue's Pre-Ready-For-Testing checklist.
-- Check that nobody has started the docs already:
-  `gh pr list -R harvester/docs --state open --search "<n> in:body"`. If an open docs PR names the issue, stop and
-  report it instead of writing a second one.
+- Check whether the docs are started already:
+  `gh pr list -R harvester/docs --state open --search "<n> in:body" --json number,url,author,isDraft,headRefName`.
+  An open docs PR that names the issue and whose author is the person (`gh api user --jq .login`) is an earlier
+  run's: continue it on its head branch (step 3) and update that PR, never open a second one. One of anybody else's:
+  stop and report it instead of writing a second one.
 - Read the UI PR diff (`gh pr diff <n> -R harvester/harvester-ui-extension`; the issue's timeline links it). Take the
   user-facing labels from the strings file (`pkg/harvester/l10n/en-us.yaml` in harvester-ui-extension, at the PR's
   head), not from memory or the issue text. The docs must use the exact label, with its exact capitalization.
@@ -58,18 +61,33 @@ line.** Before pushing, review your own diff with the `my-harvester-docs-review`
 
 ## 3. Set up the branch and the fork
 
-- Start from upstream's main, never from whatever the checkout was left on:
-  `git fetch origin main && git switch -c <branch> origin/main`. Branch name: short and descriptive, for example
-  `resource-health-docs`, `vnc-console-docs`.
-- The person's fork of harvester/docs (Start doc made sure it exists, so this finds it):
+- The person's fork of harvester/docs, as the `fork` remote. Start doc made sure it exists, but not under which name:
+  GitHub calls it `docs-1` when the person already has an unrelated `docs`. So find it among harvester/docs' forks,
+  make it only when there is none and take the name GitHub answers, and check its parent before using it. Run the
+  block as one command: the shell keeps no variables from one command to the next.
 
   ```bash
   LOGIN=$(gh api user --jq .login)
   FORK=$(gh api --paginate "repos/harvester/docs/forks?per_page=100" --jq ".[] | select(.owner.login == \"$LOGIN\") | .full_name" | head -1)
-  [ -n "$FORK" ] || { gh repo fork harvester/docs --clone=false; FORK="$LOGIN/docs"; }
-  git remote get-url fork >/dev/null 2>&1 || git remote add fork "https://github.com/$FORK.git"
+  [ -n "$FORK" ] || FORK=$(gh api -X POST repos/harvester/docs/forks -F default_branch_only=true --jq .full_name)
+  [ "$(gh api "repos/$FORK" --jq .parent.full_name)" = harvester/docs ] || { echo "$FORK is not a fork of harvester/docs"; exit 1; }
+  git remote add fork "https://github.com/$FORK.git" 2>/dev/null || git remote set-url fork "https://github.com/$FORK.git"
+  echo "fork: $FORK"
   ```
 
+  If it says the fork is not one of harvester/docs, stop and say so. A fork GitHub has just made can take a minute
+  before it accepts a push.
+- Start from upstream's main, never from whatever the checkout was left on. Branch name: short and descriptive, for
+  example `resource-health-docs`, `vnc-console-docs`:
+
+  ```bash
+  git fetch origin main
+  git switch <branch> 2>/dev/null || git switch -c <branch> origin/main
+  ```
+
+  A branch an earlier run made is switched to, not made again. To continue your own draft (step 1), take its head
+  branch from the fork: `git fetch fork <branch>`, then `git switch <branch>` (or `git switch -c <branch>
+  fork/<branch>` when this checkout does not have it). Never reset or force away commits an earlier run pushed.
 - The author: `git config user.name` and `git config user.email` must both answer (the workspace sets them from the
   person's saved author). If either is empty, stop and say so. Never commit as nobody, and never make an author up.
 - harvester/docs requires a DCO sign-off on every commit (the `DCO` check), not a signature. Commit with `-s`, and add
@@ -105,8 +123,7 @@ line.** Before pushing, review your own diff with the `my-harvester-docs-review`
   `await page.route('**/*', (r) => (r.request().method() === 'GET' ? r.continue() : r.abort()));`
 - **Drive the workspace browser** with a short script of your own around `withBrowser` from `/workspace/bin/cdp.mjs`
   (it opens a page in this workspace's own browser context and closes it whatever happens). Viewport `1440x900`,
-  `deviceScaleFactor: 1` (100% zoom), a width that does not wrap the table. For a whole screen,
-  `my-browser-screenshot --no-header --no-url` is the same thing in one command.
+  `deviceScaleFactor: 1` (100% zoom), a width that does not wrap the table.
 - **Light theme, without saving it:** the lab user's theme is not yours to change. Flip it for this page only, which
   repaints at once and is forgotten on reload:
   `document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('prefs/load', { key: 'theme', value: 'light' })`
@@ -130,15 +147,17 @@ line.** Before pushing, review your own diff with the `my-harvester-docs-review`
 - Run the `my-harvester-docs-review` skill on your diff (mode A) and fix what it finds.
 - Links: `onBrokenLinks` is only `warn`, so the build passes with broken links. Check the changed files with
   remark from a scratch folder (the repository's own install is the full Docusaurus tree, which this pod does not
-  need):
+  need), from the checkout, in one command:
 
   ```bash
-  S=$(mktemp -d) && npm --prefix "$S" install --no-save --silent remark-cli remark-validate-links
-  "$S/node_modules/.bin/remark" --no-config --quiet --use "$S/node_modules/remark-validate-links/index.js" <changed files>
+  S=$(mktemp -d) && npm --prefix "$S" install --no-save --silent remark-cli remark-validate-links remark-lint-no-dead-urls
+  "$S/node_modules/.bin/remark" --no-config --no-stdout --quiet --use "$S/node_modules/remark-validate-links/index.js" --use "$S/node_modules/remark-lint-no-dead-urls/index.js" <changed files>
   ```
 
-  Run it from the checkout. It reports every `/img/…` path as missing (it does not know Docusaurus serves `static/`),
-  so ignore those and check that the images exist under `static/img/` (PR 1178).
+  `remark-validate-links` checks relative links and `#anchors`. It reports every `/img/…` path as missing (it does
+  not know Docusaurus serves `static/`), so ignore those and check that the images exist under `static/img/`
+  (PR 1178). `remark-lint-no-dead-urls` requests every external link: open any it calls dead before you change it,
+  since a site that is slow or refuses scripted requests is reported too.
 - The build: CI runs `yarn gen-api-docs && yarn build`. CI and the Deploy Preview are the gate, not a build here.
 
 ## 7. Commit, push and open the draft PR
@@ -159,18 +178,23 @@ line.** Before pushing, review your own diff with the `my-harvester-docs-review`
     which build.
   - Additional context: the UI PR link, unmerged dependencies, what the screenshots were taken on, and any screenshot
     that is missing and why.
-- Open it as a **draft**, and only as a draft:
+- Open it as a **draft**, and only as a draft, with the fork's owner read from the `fork` remote in the same
+  command:
 
   ```bash
-  gh pr create -R harvester/docs --draft --base main --head "${FORK%%/*}:<branch>" --title "docs: <sentence>" --body-file <file>
+  OWNER=$(git remote get-url fork | sed -E 's#^https://github.com/([^/]+)/.*#\1#')
+  gh pr create -R harvester/docs --draft --base main --head "$OWNER:<branch>" --title "docs: <sentence>" --body-file <file>
   ```
+
+  Continuing your own draft (step 1), push to its branch and edit its body with `gh pr edit <n> -R harvester/docs
+  --body-file <file>` instead.
 
   Never mark it ready for review, never request reviewers, and never comment on the issue or tick its Pre-RFT
   checklist. Those are the person's, after they read the draft.
 - Then check the rendered pages on the Netlify **Deploy Preview** the `github-actions` bot links on the PR. That
   preview is the verification, not the CI log. The link looks like `https://<commit-hash>--harvester-preview.netlify.app`,
-  not `deploy-preview-<n>--…`, and the Dev pages are under `/v1.10/…` (the Dev version's path; the bare path is a
-  404). Open each changed page with the workspace browser: images render (they lazy-load, so scroll each one into
+  not `deploy-preview-<n>--…`, and the Dev pages are under the Dev version's path: `/v<X.Y>/…` with the version the
+  README's table names for `docs/` (step 2), for example `/v1.10/vm/access-to-the-vm/`. The bare path is a 404. Open each changed page with the workspace browser: images render (they lazy-load, so scroll each one into
   view before checking `naturalWidth`, PR 1175), anchors resolve, and the sidebar entry sits in the right place. The
   preview loads a OneTrust cookie banner whose overlay intercepts every click (tabs, links): remove
   `#onetrust-consent-sdk` from the page before clicking (PR 1179). After a push, wait for the new deploy: the bot's

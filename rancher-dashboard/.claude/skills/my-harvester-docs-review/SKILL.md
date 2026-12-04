@@ -38,11 +38,22 @@ by reading:
    another page is a finding.
 4. **Images**: the files exist under `static/img/vX.Y/<area>/`, each has alt text, and nothing in them shows test
    fixtures, personal data, an IP address or the dark theme. Open each one and look.
-5. **Links and anchors**: relative `.md` links resolve, `#anchors` match the heading slugs. `onBrokenLinks` is only
-   `warn`, so CI will not catch these. Run remark from a scratch folder, as step 6 of `my-harvester-docs` shows.
+5. **Links and anchors**: relative `.md` links resolve, `#anchors` match the heading slugs, and external links are
+   live. `onBrokenLinks` is only `warn`, so CI will not catch these. Run remark from a scratch folder, from the
+   checkout of the head ref, in one command:
+
+   ```bash
+   S=$(mktemp -d) && npm --prefix "$S" install --no-save --silent remark-cli remark-validate-links remark-lint-no-dead-urls
+   "$S/node_modules/.bin/remark" --no-config --no-stdout --quiet --use "$S/node_modules/remark-validate-links/index.js" --use "$S/node_modules/remark-lint-no-dead-urls/index.js" <changed files>
+   ```
+
+   Ignore the `/img/…` paths it reports (Docusaurus serves them from `static/`) and check the files exist instead.
+   Open any external link it calls dead before filing it: a slow site or one that refuses scripted requests is
+   reported too.
 6. **Rendering**: open the changed pages on the Netlify Deploy Preview the `github-actions` bot links on the PR, with
-   the workspace browser. A `docs/` page is served under the Dev version (`<preview>/v1.10/vm/access-to-the-vm/`), and
-   the bare path returns 404. After a push, wait for the separate **Pull Request Deploy** run: the bot's "Latest
+   the workspace browser. A `docs/` page is served under the Dev version's path, `/v<X.Y>/…` with the version the
+   README's table names for `docs/` (for example `<preview>/v1.10/vm/access-to-the-vm/`), and the bare path returns
+   404. After a push, wait for the separate **Pull Request Deploy** run: the bot's "Latest
    commit" must show the new SHA, and each deploy gets a new preview URL. Look at lists (indentation breaks numbering
    and images inside steps), admonitions, and tables that overflow the column (PR 1172's four-column table hid its
    last column and became a list). In mode A, before the draft exists, there is no preview yet: this check runs right

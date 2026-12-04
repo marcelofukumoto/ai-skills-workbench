@@ -75,7 +75,13 @@ containing a `SKILL.md`, plus any scripts it drives.
 
 **Media and evidence**
 `my-browser-screenshot`, `my-browser-screenshot-comparison`, `my-browser-record-video`,
-`my-a11y-axe-screenshot`, `my-a11y-screenreader-video`, `my-video-censor-ip`.
+`my-a11y-axe-screenshot`, `my-a11y-screenreader-video`, `my-video-censor-ip`, and `my-guided-tour` (a tour of
+what changed, played by the Workbench's own player over the real page).
+
+**Documentation (Harvester)**
+`my-harvester-docs` (a Harvester issue's docs in harvester/docs, in the SUSE docs team's style, opened as a draft
+PR; My Work's Start doc runs it) and `my-harvester-docs-review` (the same style as a check: a self-review, a pending
+review of a docs PR, or the reviewers' suggestions applied with the replies drafted).
 
 **Accessibility review and code hygiene**
 `my-pr-review-a11y` (the accessibility pass, one of the review passes), `my-code-comment-refinement` (runs

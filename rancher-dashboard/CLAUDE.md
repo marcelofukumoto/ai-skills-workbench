@@ -87,8 +87,8 @@ The detailed playbooks for the most common tasks live in `.claude/skills/` and a
 - `my-pr-comment-condense` - the last rewrite of every review that files comments: cuts each pending comment to 1-2 lines, evidence and media kept.
 - `my-pr-comment-preexisting` - the last pass of every review: deletes each pending comment whose problem is already on master, and records what it removed.
 - `my-pr-address-feedback` - fix or reply to every inline comment on an existing PR, then push one follow-up commit.
-- `my-harvester-docs` - write a Harvester issue's docs in harvester/docs to the SUSE docs team's style (`style.md` beside it), with screenshots from a real Harvester, and open them as a draft PR linked with `Issue <url>`. My Work's Start doc runs it.
-- `my-harvester-docs-review` - the same style as a check: the self-review before a docs PR is pushed, a pending review of someone else's docs PR, or the reviewers' suggestions applied with replies drafted.
+- `my-harvester-docs` - write a Harvester issue's docs in harvester/docs to the SUSE docs team's style (`style.md` beside it), with screenshots from a real Harvester, and open them as a draft PR linked with `Issue <url>`. My Work's Start doc runs it, and a docs workspace's Open draft pull request runs its draft step, not `my-pr-create`.
+- `my-harvester-docs-review` - the same style as a check: the self-review before a docs PR is pushed (mode A), a pending review of someone else's docs PR (mode B), or the reviewers' suggestions applied with replies drafted (mode C). On a harvester/docs PR, Workbench's review and See the new commits run mode B instead of `my-pr-full-review` and `my-pr-review-new-commits`, and Address feedback runs mode C instead of `my-pr-address-feedback`.
 
 # Fix Issue
 Follow the `my-issue-fix` skill. It is the full playbook and it supersedes any shorter description of the fix workflow: which phases run in which order, what counts as reproducing, how to plan a change that matches this codebase, what verification actually requires, and the self-review pass that happens before the commit exists.
